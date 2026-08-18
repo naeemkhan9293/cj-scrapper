@@ -306,6 +306,13 @@
           productUrl = normalizeUrl(linkEl.getAttribute('href'));
         }
 
+        // 6. EXTRACT SHIPPING TAG
+        let shippingTag = '';
+        const tagEl = card.querySelector('[class*="tag"], [class*="Tag"]');
+        if (tagEl) {
+          shippingTag = (tagEl.innerText || tagEl.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+
         // Filter out empty cards or duplicate items
         if (title || (imageUrl && price !== 'N/A')) {
           const signature = `${title}_${price}_${imageUrl}`;
@@ -316,7 +323,8 @@
               price: price,
               imageUrl: imageUrl || 'N/A',
               listsCount: listsCount || '0',
-              productUrl: productUrl || window.location.href
+              productUrl: productUrl || window.location.href,
+              shippingTag: shippingTag || ''
             });
           }
         }

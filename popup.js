@@ -240,12 +240,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       setStatus('loading', 'Exporting...');
 
-      // Map rows with exact required columns: Title, Price, Image URL, Lists Count
+      // Map rows with exact required columns: Title, Price, Image URL, Lists Count, Product URL, Shipping
       const excelRows = scrapedProducts.map((p) => ({
         'Title': p.title || '',
         'Price': p.price || '',
         'Image URL': p.imageUrl || '',
-        'Lists Count': p.listsCount || '0'
+        'Lists Count': p.listsCount || '0',
+        'Product URL': p.productUrl || '',
+        'Shipping': p.shippingTag || ''
       }));
 
       // Create new worksheet from JSON data
@@ -256,7 +258,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         { wch: 50 }, // Title
         { wch: 18 }, // Price
         { wch: 45 }, // Image URL
-        { wch: 14 }  // Lists Count
+        { wch: 14 }, // Lists Count
+        { wch: 50 }, // Product URL
+        { wch: 15 }  // Shipping
       ];
 
       // Create new workbook and append sheet

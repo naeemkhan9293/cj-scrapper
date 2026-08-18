@@ -1,6 +1,6 @@
 # CJ Product Scraper (Chrome Extension Manifest V3)
 
-A Chrome Extension (Manifest V3) designed to scrape product listings (Title, Min-Max Price, Image URL, Lists Count) directly from **CJ Dropshipping** (`cjdropshipping.com`) and export them cleanly into Microsoft Excel (`.xlsx`) spreadsheets.
+A Chrome Extension (Manifest V3) designed to scrape product listings (Title, Min-Max Price, Image URL, Lists Count, Product URL, Shipping Tag) directly from **CJ Dropshipping** (`cjdropshipping.com`) and export them cleanly into Microsoft Excel (`.xlsx`) spreadsheets.
 
 ---
 
@@ -46,6 +46,9 @@ my-cj-scraper/
    - **Price**: Min-Max price range (e.g. `$2.50 - $14.20`) or single price.
    - **Image URL**: Normalized absolute high-resolution image URL.
    - **Lists Count**: Product listed/lists count (e.g. `1,250`).
+   - **Product URL**: Direct link to the product details page.
+   - **Shipping**: Shipping tag text (e.g. `Free` or empty if not present).
 4. **Excel Export**:
    - Generates formatted `.xlsx` workbooks with custom column widths using SheetJS.
+   - Columns: `Title`, `Price`, `Image URL`, `Lists Count`, `Product URL`, `Shipping`.
    - Prompts download directly via Chrome Downloads API / native file saver.

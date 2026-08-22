@@ -44,7 +44,7 @@ async function ensureContentScriptInjected(tabId) {
   try {
     await chrome.scripting.executeScript({
       target: { tabId: tabId },
-      files: ['content.js']
+      files: ['content-list.js', 'content-detail.js', 'content.js']
     });
     console.log('[CJ Scraper] Content script injected successfully into tab', tabId);
     return true;

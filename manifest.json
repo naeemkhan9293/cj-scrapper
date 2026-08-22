@@ -19,7 +19,7 @@
       "matches": [
         "*://*.cjdropshipping.com/*"
       ],
-      "js": ["content.js"],
+      "js": ["content-list.js", "content-detail.js", "content.js"],
       "run_at": "document_idle"
     }
   ],

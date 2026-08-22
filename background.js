@@ -4,15 +4,22 @@
  * 
  * Responsibilities:
  * - Message broker between popup.js and content.js
- * - State management: stores the latest scraped product cache
- * - Ensures content script is injected when scraping on cjdropshipping.com tabs
+ * - State management: stores the latest scraped product cache for both List and Detail modes
+ * - Ensures content script is dynamically injected when scraping on cjdropshipping.com tabs
  */
 
-// In-memory cache for the latest scraped data per tab
-const scrapeCache = {
+// In-memory cache for List and Detail scraped data
+const listCache = {
   tabId: null,
   data: [],
   count: 0,
+  url: '',
+  timestamp: null
+};
+
+const detailCache = {
+  tabId: null,
+  data: null,
   url: '',
   timestamp: null
 };
@@ -26,13 +33,12 @@ console.log('[CJ Scraper] Background Service Worker initialized.');
  */
 async function ensureContentScriptInjected(tabId) {
   try {
-    // Ping content script
     const response = await chrome.tabs.sendMessage(tabId, { action: 'PING' });
     if (response && response.status === 'PONG') {
       return true;
     }
   } catch (err) {
-    console.log('[CJ Scraper] Content script not detected, injecting dynamically...');
+    console.log('[CJ Scraper] Content script not responding, injecting dynamically...');
   }
 
   try {
@@ -50,37 +56,50 @@ async function ensureContentScriptInjected(tabId) {
 
 // Listen for messages from content scripts and popup
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  console.log('[CJ Scraper Background] Received message:', message.action, 'from:', sender);
+  console.log('[CJ Scraper Background] Received message:', message.action, 'from:', sender.id || (sender.tab ? `Tab ${sender.tab.id}` : 'Popup'));
 
-  // 1. Message from content.js: Scrape result received
+  // 1. List Scrape Result received from content script
   if (message.action === 'SCRAPE_RESULT') {
-    scrapeCache.tabId = sender.tab ? sender.tab.id : null;
-    scrapeCache.data = message.data || [];
-    scrapeCache.count = message.count || (message.data ? message.data.length : 0);
-    scrapeCache.url = message.url || (sender.tab ? sender.tab.url : '');
-    scrapeCache.timestamp = new Date().toISOString();
+    listCache.tabId = sender.tab ? sender.tab.id : null;
+    listCache.data = message.data || [];
+    listCache.count = message.count || (message.data ? message.data.length : 0);
+    listCache.url = message.url || (sender.tab ? sender.tab.url : '');
+    listCache.timestamp = new Date().toISOString();
 
-    console.log(`[CJ Scraper Background] Cached ${scrapeCache.count} products from tab ${scrapeCache.tabId}`);
-    sendResponse({ success: true, cachedCount: scrapeCache.count });
+    console.log(`[CJ Scraper Background] Cached ${listCache.count} list products.`);
+    sendResponse({ success: true, cachedCount: listCache.count });
     return true;
   }
 
-  // 2. Message from popup.js: Retrieve latest cached scraped data
+  // 2. Detail Scrape Result received from content script
+  if (message.action === 'SCRAPE_DETAIL_RESULT') {
+    detailCache.tabId = sender.tab ? sender.tab.id : null;
+    detailCache.data = message.data || null;
+    detailCache.url = message.url || (sender.tab ? sender.tab.url : '');
+    detailCache.timestamp = new Date().toISOString();
+
+    console.log('[CJ Scraper Background] Cached product detail object.');
+    sendResponse({ success: true, cachedDetail: !!detailCache.data });
+    return true;
+  }
+
+  // 3. Retrieve Cached Data (both list & detail)
   if (message.action === 'GET_CACHED_DATA') {
     sendResponse({
       success: true,
-      cache: scrapeCache
+      cache: listCache,
+      detailCache: detailCache
     });
     return true;
   }
 
-  // 3. Message from popup.js: Trigger scrape on active tab
+  // 4. Start Product List Scraping Request
   if (message.action === 'START_SCRAPING_REQUEST') {
     (async () => {
       try {
         const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
         if (!activeTab || !activeTab.id) {
-          sendResponse({ success: false, error: 'No active tab found' });
+          sendResponse({ success: false, error: 'No active tab found.' });
           return;
         }
 
@@ -92,36 +111,76 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
 
-        // Ensure content script is active
         await ensureContentScriptInjected(activeTab.id);
-
-        // Forward scrape command to content script
         const scrapeResult = await chrome.tabs.sendMessage(activeTab.id, { action: 'START_SCRAPING' });
 
         if (scrapeResult && scrapeResult.success) {
-          scrapeCache.tabId = activeTab.id;
-          scrapeCache.data = scrapeResult.data || [];
-          scrapeCache.count = scrapeResult.count || scrapeCache.data.length;
-          scrapeCache.url = activeTab.url;
-          scrapeCache.timestamp = new Date().toISOString();
+          listCache.tabId = activeTab.id;
+          listCache.data = scrapeResult.data || [];
+          listCache.count = scrapeResult.count || listCache.data.length;
+          listCache.url = activeTab.url;
+          listCache.timestamp = new Date().toISOString();
         }
 
         sendResponse(scrapeResult);
       } catch (err) {
-        console.error('[CJ Scraper Background] Error forwarding scrape request:', err);
-        sendResponse({ success: false, error: err.message || 'Scrape execution failed' });
+        console.error('[CJ Scraper Background] Error in START_SCRAPING_REQUEST:', err);
+        sendResponse({ success: false, error: err.message || 'List scrape execution failed' });
       }
     })();
-    return true; // Asynchronous response
+    return true; // Keep channel open for async response
   }
 
-  // 4. Message from popup.js: Clear cache
+  // 5. Start Product Detail Scraping Request
+  if (message.action === 'START_DETAIL_SCRAPING_REQUEST') {
+    (async () => {
+      try {
+        const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!activeTab || !activeTab.id) {
+          sendResponse({ success: false, error: 'No active tab found.' });
+          return;
+        }
+
+        if (!activeTab.url || !activeTab.url.includes('cjdropshipping.com')) {
+          sendResponse({
+            success: false,
+            error: 'Current tab is not a CJ Dropshipping page. Please navigate to a CJ product page.'
+          });
+          return;
+        }
+
+        await ensureContentScriptInjected(activeTab.id);
+        const detailResult = await chrome.tabs.sendMessage(activeTab.id, { action: 'START_DETAIL_SCRAPING' });
+
+        if (detailResult && detailResult.success) {
+          detailCache.tabId = activeTab.id;
+          detailCache.data = detailResult.data;
+          detailCache.url = activeTab.url;
+          detailCache.timestamp = new Date().toISOString();
+        }
+
+        sendResponse(detailResult);
+      } catch (err) {
+        console.error('[CJ Scraper Background] Error in START_DETAIL_SCRAPING_REQUEST:', err);
+        sendResponse({ success: false, error: err.message || 'Detail scrape execution failed' });
+      }
+    })();
+    return true; // Keep channel open for async response
+  }
+
+  // 6. Clear Cache
   if (message.action === 'CLEAR_CACHE') {
-    scrapeCache.tabId = null;
-    scrapeCache.data = [];
-    scrapeCache.count = 0;
-    scrapeCache.url = '';
-    scrapeCache.timestamp = null;
+    listCache.tabId = null;
+    listCache.data = [];
+    listCache.count = 0;
+    listCache.url = '';
+    listCache.timestamp = null;
+
+    detailCache.tabId = null;
+    detailCache.data = null;
+    detailCache.url = '';
+    detailCache.timestamp = null;
+
     sendResponse({ success: true });
     return true;
   }

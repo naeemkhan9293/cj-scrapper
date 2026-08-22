@@ -12,6 +12,10 @@
       --success: #10b981;
       --success-hover: #059669;
       --success-subtle: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-subtle: #fffbeb;
+      --info: #3b82f6;
+      --info-subtle: #eff6ff;
       --bg: #ffffff;
       --surface: #f8fafc;
       --surface-hover: #f1f5f9;
@@ -35,8 +39,8 @@
     }
 
     body {
-      width: 380px;
-      max-height: 560px;
+      width: 410px;
+      max-height: 600px;
       background-color: var(--bg);
       color: var(--text-main);
       display: flex;
@@ -50,7 +54,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
+      padding: 12px 16px;
       background: #ffffff;
       border-bottom: 1px solid var(--border);
     }
@@ -97,17 +101,83 @@
       border: 1px solid var(--border);
     }
 
-    /* Content Area */
-    .content {
-      padding: 14px 16px;
+    /* Tabs Bar */
+    .tab-bar {
       display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 8px 0;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-top-left-radius: var(--radius-sm);
+      border-top-right-radius: var(--radius-sm);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: #ffffff;
+      border-bottom: 2px solid var(--primary);
+      box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .tab-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 10px;
+      background: var(--surface-hover);
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active .tab-badge {
+      background: var(--primary-subtle);
+      color: var(--primary);
+    }
+
+    /* Content Area */
+    .tab-content-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow-y: auto;
+      min-height: 380px;
+      max-height: 490px;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 14px 16px;
       flex-direction: column;
       gap: 12px;
       overflow-y: auto;
-      flex: 1;
     }
 
-    /* Target URL Banner */
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* URL Banner */
     .url-banner {
       display: flex;
       align-items: center;
@@ -133,7 +203,7 @@
     }
 
     .url-dot.warning {
-      background: #f59e0b;
+      background: var(--warning);
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
     }
 
@@ -176,6 +246,38 @@
       color: var(--text-main);
     }
 
+    /* Detail Metrics Grid */
+    .detail-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .metric-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .metric-lbl {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
     .status-pill {
       font-size: 11px;
       font-weight: 600;
@@ -183,6 +285,7 @@
       border-radius: 20px;
       background: var(--surface-hover);
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .status-pill.ready {
@@ -196,8 +299,13 @@
     }
 
     .status-pill.loading {
-      background: #eff6ff;
-      color: #3b82f6;
+      background: var(--info-subtle);
+      color: var(--info);
+    }
+
+    .status-pill.warning {
+      background: var(--warning-subtle);
+      color: var(--warning);
     }
 
     /* Action Buttons */
@@ -249,17 +357,6 @@
       background: var(--success-hover);
     }
 
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      background: var(--surface);
-      color: var(--text-main);
-    }
-
     /* Spinner */
     .spinner {
       width: 14px;
@@ -274,7 +371,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Preview List */
+    /* Preview Section */
     .preview-section {
       display: none;
       flex-direction: column;
@@ -353,6 +450,86 @@
       font-weight: 600;
     }
 
+    /* Detail Specific Preview Cards */
+    .detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .detail-card-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .detail-card-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      min-width: 90px;
+    }
+
+    .detail-card-value {
+      color: var(--text-main);
+      font-weight: 600;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 250px;
+    }
+
+    .detail-thumbs-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .detail-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip {
+      font-size: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    .chip-primary {
+      background: var(--primary-subtle);
+      border-color: rgba(255, 106, 0, 0.3);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .chip-success {
+      background: var(--success-subtle);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--success);
+      font-weight: 600;
+    }
+
     /* Footer */
     .footer {
       padding: 8px 16px;
@@ -379,65 +556,201 @@
     <span class="tag-v3">MV3</span>
   </header>
 
-  <!-- Main Content -->
-  <main class="content">
-    <!-- Active Tab Status Banner -->
-    <div class="url-banner" id="urlBanner">
-      <div class="url-dot" id="urlDot"></div>
-      <span class="url-banner-text" id="urlText">Checking active page...</span>
-    </div>
+  <!-- Top Navigation Tabs -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="tabBtnList">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+      </svg>
+      <span>List Scraper</span>
+      <span class="tab-badge" id="tabListBadge">Cards</span>
+    </button>
+    <button class="tab-btn" id="tabBtnDetail">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <span>Detail Scraper</span>
+      <span class="tab-badge" id="tabDetailBadge">9 Sheets</span>
+    </button>
+  </nav>
 
-    <!-- Stats & Status Card -->
-    <div class="stats-card">
-      <div class="stat-group">
-        <span class="stat-label">Products Scraped</span>
-        <span class="stat-value" id="productCount">0</span>
+  <!-- Main Content Container -->
+  <div class="tab-content-container">
+    
+    <!-- ===================================== -->
+    <!-- TAB 1: PRODUCT LIST SCRAPER -->
+    <!-- ===================================== -->
+    <section class="tab-pane active" id="tabListPane">
+      <div class="url-banner" id="urlBanner">
+        <div class="url-dot" id="urlDot"></div>
+        <span class="url-banner-text" id="urlText">Checking active page...</span>
       </div>
-      <div class="status-pill ready" id="statusPill">Ready</div>
-    </div>
 
-    <!-- Action Buttons -->
-    <div class="actions">
-      <button class="btn btn-primary" id="btnScrape">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <span id="btnScrapeText">Scrape This Page</span>
-      </button>
-
-      <button class="btn btn-success" id="btnExport" disabled>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="12" y1="18" x2="12" y2="12"></line>
-          <line x1="9" y1="15" x2="12" y2="18"></line>
-          <line x1="15" y1="15" x2="12" y2="18"></line>
-        </svg>
-        <span>Export to Excel (.xlsx)</span>
-      </button>
-    </div>
-
-    <!-- Preview Section -->
-    <section class="preview-section" id="previewSection">
-      <div class="preview-header">
-        <span>Extracted Items Preview</span>
-        <span id="previewCount">0 items</span>
+      <div class="stats-card">
+        <div class="stat-group">
+          <span class="stat-label">Products Scraped</span>
+          <span class="stat-value" id="productCount">0</span>
+        </div>
+        <div class="status-pill ready" id="statusPill">Ready</div>
       </div>
-      <div class="preview-list" id="previewList">
-        <!-- Rendered dynamically -->
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnScrape">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span id="btnScrapeText">Scrape This Page</span>
+        </button>
+
+        <button class="btn btn-success" id="btnExport" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="12" y2="18"></line>
+            <line x1="15" y1="15" x2="12" y2="18"></line>
+          </svg>
+          <span>Export to Excel (.xlsx)</span>
+        </button>
       </div>
+
+      <section class="preview-section" id="previewSection">
+        <div class="preview-header">
+          <span>Extracted Items Preview</span>
+          <span id="previewCount">0 items</span>
+        </div>
+        <div class="preview-list" id="previewList">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
     </section>
-  </main>
+
+    <!-- ===================================== -->
+    <!-- TAB 2: PRODUCT DETAIL SCRAPER -->
+    <!-- ===================================== -->
+    <section class="tab-pane" id="tabDetailPane">
+      <div class="url-banner" id="detailUrlBanner">
+        <div class="url-dot" id="detailUrlDot"></div>
+        <span class="url-banner-text" id="detailUrlText">Detecting product detail page...</span>
+      </div>
+
+      <div class="stats-card" style="flex-direction: column; align-items: stretch; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="stat-group">
+            <span class="stat-label">Product Detail Status</span>
+            <span class="stat-value" id="detailProductTitle" style="font-size: 13px; font-weight: 600; max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">No Product Scraped</span>
+          </div>
+          <div class="status-pill ready" id="detailStatusPill">Ready</div>
+        </div>
+
+        <div class="detail-metrics-grid">
+          <div class="metric-box">
+            <span class="metric-val" id="metricVariants">0</span>
+            <span class="metric-lbl">Variants</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-val" id="metricImages">0</span>
+            <span class="metric-lbl">Images</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-val" id="metricShipping">0</span>
+            <span class="metric-lbl">Shipping</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-val" id="metricReviews">0</span>
+            <span class="metric-lbl">Reviews</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnScrapeDetail">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <span id="btnScrapeDetailText">Scrape Complete Product</span>
+        </button>
+
+        <button class="btn btn-success" id="btnExportDetail" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="12" y2="18"></line>
+            <line x1="15" y1="15" x2="12" y2="18"></line>
+          </svg>
+          <span>Export to Excel (9 Sheets)</span>
+        </button>
+      </div>
+
+      <!-- Detail Preview Section -->
+      <section class="preview-section" id="detailPreviewSection">
+        <div class="preview-header">
+          <span>Product Overview</span>
+          <span id="detailPreviewBadge">Full Data</span>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-card-row">
+            <span class="detail-card-label">SKU / SPU:</span>
+            <span class="detail-card-value" id="previewSku">-</span>
+          </div>
+          <div class="detail-card-row">
+            <span class="detail-card-label">Lists Count:</span>
+            <span class="detail-card-value" id="previewListsCount" style="color: var(--primary);">-</span>
+          </div>
+          <div class="detail-card-row">
+            <span class="detail-card-label">QDR Disputes:</span>
+            <span class="detail-card-value" id="previewQdr" style="color: var(--success);">-</span>
+          </div>
+          <div class="detail-card-row">
+            <span class="detail-card-label">Weight (g):</span>
+            <span class="detail-card-value" id="previewWeight">-</span>
+          </div>
+          <div class="detail-card-row">
+            <span class="detail-card-label">Shipping From:</span>
+            <span class="detail-card-value" id="previewShippingFrom">-</span>
+          </div>
+          <div class="detail-card-row">
+            <span class="detail-card-label">MOQ Tiers:</span>
+            <span class="detail-card-value" id="previewMoq" style="font-size: 10px;">-</span>
+          </div>
+        </div>
+
+        <div class="preview-header" style="margin-top: 4px;">
+          <span>Color Swatches & Gallery</span>
+        </div>
+        <div class="detail-thumbs-scroll" id="detailThumbsScroll">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="preview-header" style="margin-top: 4px;">
+          <span>Captured Tabs & Sections</span>
+        </div>
+        <div class="chips-row" id="detailTabChips">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+    </section>
+
+  </div>
 
   <!-- Footer -->
   <footer class="footer">
-    <span>Format: Excel (.xlsx)</span>
-    <span>Auto-scroll & lazy-load enabled</span>
+    <span>Format: 9-Sheet Excel (.xlsx)</span>
+    <span>Auto-Tab Navigation Enabled</span>
   </footer>
 
   <!-- SheetJS & Popup Script -->
-  <!-- Manifest V3 requires local scripts for security compliance -->
   <script src="xlsx.full.min.js"></script>
   <script src="popup.js"></script>
 </body>
